@@ -1,0 +1,9 @@
+app:
+  demo: false
+  jwt:
+    secreto: secreto-de-pruebas-con-mas-de-treinta-y-dos-caracteres
+    expiracion-minutos: 60
+  admin:
+    nombre: Admin Pruebas
+    email: admin@test.co
+    password: Admin12345

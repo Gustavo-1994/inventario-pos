@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto de venta</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1 id="titulo">POS</h1>
+    <nav>
+      <button data-vista="vender" class="activa">Vender</button>
+      <button data-vista="caja">Caja</button>
+      <button data-vista="ventas">Ventas</button>
+      <button data-vista="alertas">Alertas</button>
+      <button data-vista="productos" data-admin>Productos</button>
+      <button data-vista="entradas" data-admin>Entradas</button>
+      <button data-vista="reportes" data-admin>Reportes</button>
+      <button data-vista="usuarios" data-admin>Usuarios</button>
+      <button id="salir">Salir</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="vista-vender" class="vista">
+      <div class="tarjeta oculto" id="sin-caja">
+        <h2>Caja cerrada</h2>
+        <p class="ayuda">Para vender, primero abre tu caja en la pestaña <b>Caja</b>.</p>
+      </div>
+      <div class="pos" id="pos">
+        <div class="tarjeta">
+          <div class="escaner fila">
+            <label>Código de barras o nombre
+              <input id="codigo" autocomplete="off" placeholder="Escanea con el lector o escribe y presiona Enter" autofocus>
+            </label>
+            <button class="sec" id="btn-camara" type="button">Cámara</button>
+          </div>
+          <video id="video" class="oculto" muted playsinline></video>
+          <div id="sugerencias"></div>
+          <table class="carrito">
+            <thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody id="carrito"></tbody>
+          </table>
+        </div>
+        <div class="tarjeta">
+          <h2>Cobro</h2>
+          <div class="total-grande" id="total">$ 0</div>
+          <div class="metodos">
+            <button type="button" data-metodo="EFECTIVO" class="sel">Efectivo</button>
+            <button type="button" data-metodo="TARJETA">Tarjeta</button>
+            <button type="button" data-metodo="TRANSFERENCIA">Transferencia</button>
+          </div>
+          <label id="campo-recibido" style="margin-top:.75rem">Recibido <input id="recibido" type="number" min="0" step="100" inputmode="numeric"></label>
+          <p class="cambio" id="cambio"></p>
+          <button class="boton-grande" id="btn-cobrar">Cobrar</button>
+          <button class="sec boton-grande" id="btn-vaciar" style="margin-top:.5rem">Vaciar</button>
+          <div id="ultima" class="ayuda" style="margin-top:1rem"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista-caja" class="vista oculto">
+      <div class="rejilla">
+        <div class="tarjeta" id="panel-caja"></div>
+        <div class="tarjeta" data-admin>
+          <h2>Cajas recientes</h2>
+          <table><thead><tr><th>Cajero</th><th>Apertura</th><th>Estado</th><th>Esperado</th><th>Diferencia</th></tr></thead><tbody id="tabla-cajas"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista-ventas" class="vista oculto">
+      <div class="tarjeta">
+        <div class="fila">
+          <label>Desde <input type="date" id="vt-desde"></label>
+          <label>Hasta <input type="date" id="vt-hasta"></label>
+          <button id="vt-buscar">Buscar</button>
+        </div>
+        <table><thead><tr><th>#</th><th>Fecha</th><th>Cajero</th><th>Pago</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="tabla-ventas"></tbody></table>
+      </div>
+      <div class="tarjeta oculto" id="detalle-venta"></div>
+    </section>
+
+    <section id="vista-alertas" class="vista oculto">
+      <div class="rejilla">
+        <div class="tarjeta"><h2>Stock bajo</h2><table><thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead><tbody id="al-stock"></tbody></table></div>
+        <div class="tarjeta"><h2 id="al-titulo-vencer">Próximos a vencer</h2><table><thead><tr><th>Producto</th><th>Vence</th><th>Días</th><th>Stock</th></tr></thead><tbody id="al-vencer"></tbody></table></div>
+        <div class="tarjeta"><h2>Vencidos</h2><p class="ayuda">No se pueden vender. Retíralos del exhibidor.</p><table><thead><tr><th>Producto</th><th>Venció</th><th>Stock</th></tr></thead><tbody id="al-vencidos"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="vista-productos" class="vista oculto">
+      <div class="rejilla">
+        <div class="tarjeta" style="grid-column: span 2">
+          <div class="fila">
+            <label>Buscar <input id="pr-q" placeholder="Nombre o código"></label>
+            <label>Categoría <select id="pr-cat"><option value="">Todas</option></select></label>
+            <button class="sec" id="pr-buscar">Buscar</button>
+          </div>
+          <table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Costo</th><th>Precio</th><th>Margen</th><th>Stock</th><th>Vence</th><th></th></tr></thead><tbody id="tabla-productos"></tbody></table>
+        </div>
+        <form class="tarjeta" id="form-producto">
+          <h2 id="titulo-producto">Nuevo producto</h2>
+          <input type="hidden" name="id">
+          <label>Código de barras <input name="codigoBarras" required pattern="[0-9A-Za-z\-]{3,40}"></label>
+          <label>Nombre <input name="nombre" required maxlength="150"></label>
+          <label>Categoría <select name="categoriaId" required></select></label>
+          <div class="fila">
+            <label>Costo <input name="precioCompra" type="number" min="0" step="0.01" required></label>
+            <label>Precio de venta <input name="precioVenta" type="number" min="0" step="0.01" required></label>
+          </div>
+          <div class="fila">
+            <label>Stock mínimo <input name="stockMinimo" type="number" min="0" value="0" required></label>
+            <label>Vencimiento <input name="fechaVencimiento" type="date"></label>
+          </div>
+          <label><input type="checkbox" name="activo" checked style="display:inline;width:auto"> Activo</label>
+          <p class="ayuda">El stock se suma con <b>Entradas</b> y se descuenta con cada venta.</p>
+          <div class="fila"><button type="submit">Guardar</button><button type="reset" class="sec">Limpiar</button></div>
+          <h3>Nueva categoría</h3>
+          <div class="fila"><input id="nueva-cat" placeholder="Nombre"><button type="button" class="sec" id="btn-cat">Agregar</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="vista-entradas" class="vista oculto">
+      <div class="rejilla">
+        <div class="tarjeta">
+          <h2>Registrar entrada de mercancía</h2>
+          <div class="fila">
+            <label>Proveedor <select id="en-proveedor"></select></label>
+          </div>
+          <div class="fila">
+            <label>Producto <select id="en-producto"></select></label>
+            <label>Cantidad <input id="en-cantidad" type="number" min="1" value="1"></label>
+          </div>
+          <div class="fila">
+            <label>Costo unitario <input id="en-costo" type="number" min="0" step="0.01"></label>
+            <label>Vencimiento <input id="en-vence" type="date"></label>
+            <button type="button" class="sec" id="en-agregar">Agregar</button>
+          </div>
+          <table><thead><tr><th>Producto</th><th>Cant.</th><th>Costo</th><th>Vence</th><th></th></tr></thead><tbody id="en-items"></tbody></table>
+          <label>Observación <input id="en-obs" maxlength="200"></label>
+          <button id="en-guardar">Registrar entrada</button>
+          <h3>Nuevo proveedor</h3>
+          <form class="fila" id="form-proveedor">
+            <input name="nombre" placeholder="Nombre" required>
+            <input name="nit" placeholder="NIT">
+            <input name="telefono" placeholder="Teléfono">
+            <button class="sec">Agregar</button>
+          </form>
+        </div>
+        <div class="tarjeta">
+          <h2>Entradas de los últimos 30 días</h2>
+          <table><thead><tr><th>Fecha</th><th>Producto</th><th>Proveedor</th><th>Cant.</th><th>Costo</th></tr></thead><tbody id="tabla-entradas"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista-reportes" class="vista oculto">
+      <div class="tarjeta">
+        <div class="fila">
+          <label>Desde <input type="date" id="rp-desde"></label>
+          <label>Hasta <input type="date" id="rp-hasta"></label>
+          <button id="rp-generar">Generar</button>
+        </div>
+        <div id="rp-kpis" class="kpis"></div>
+      </div>
+      <div class="rejilla">
+        <div class="tarjeta"><h2>Ventas por día</h2><div id="rp-dias"></div></div>
+        <div class="tarjeta"><h2>Margen por categoría</h2><table><thead><tr><th>Categoría</th><th>Ingresos</th><th>Ganancia</th><th>Margen</th></tr></thead><tbody id="rp-cat"></tbody></table></div>
+        <div class="tarjeta"><h2>Más vendidos</h2><table><thead><tr><th>Producto</th><th>Unid.</th><th>Ingresos</th></tr></thead><tbody id="rp-mas"></tbody></table></div>
+        <div class="tarjeta"><h2>Menos vendidos</h2><table><thead><tr><th>Producto</th><th>Unid.</th><th>Ingresos</th></tr></thead><tbody id="rp-menos"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="vista-usuarios" class="vista oculto">
+      <div class="rejilla">
+        <div class="tarjeta"><h2>Usuarios</h2><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Activo</th></tr></thead><tbody id="tabla-usuarios"></tbody></table></div>
+        <form class="tarjeta" id="form-usuario">
+          <h2>Nuevo usuario</h2>
+          <label>Nombre <input name="nombre" required></label>
+          <label>Correo <input name="email" type="email" required></label>
+          <label>Contraseña <input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+          <label>Rol <select name="rol"><option value="CAJERO">Cajero</option><option value="ADMIN">Administrador</option></select></label>
+          <button>Crear</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+  <script src="/js/comun.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
